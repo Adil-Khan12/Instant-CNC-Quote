@@ -24,6 +24,9 @@ nvm use 22.22.3
 npm install --global npm@11.6.2
 ```
 
+For step-by-step Windows setup, server startup, and end-to-end testing, see the
+[setup guide](./SETUP.md).
+
 ## Install
 
 Run these commands from the repository root. Activate the Python virtual
