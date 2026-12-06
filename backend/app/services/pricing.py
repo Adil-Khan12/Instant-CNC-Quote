@@ -19,7 +19,7 @@ DimensionValue = Decimal | int | float | str
 class BreakdownLine:
     label: str
     value: str
-    role: Literal["detail", "charge"]
+    kind: Literal["charge", "info"]
 
 
 @dataclass(frozen=True)
@@ -110,8 +110,8 @@ def _quote_for_lead_time(
     unit_price = round_money(total / quantity)
 
     breakdown = (
-        BreakdownLine("Volume", f"{_decimal_string(volume_cm3)} cm³", "detail"),
-        BreakdownLine("Per-part cost", _money_string(per_part_cost), "detail"),
+        BreakdownLine("Volume", f"{_decimal_string(volume_cm3)} cm³", "info"),
+        BreakdownLine("Per-part cost", _money_string(per_part_cost), "info"),
         BreakdownLine("Parts subtotal", _money_string(parts_subtotal), "charge"),
         BreakdownLine("Quantity discount", _money_string(discount), "charge"),
         BreakdownLine("Setup fee", _money_string(setup_fee), "charge"),

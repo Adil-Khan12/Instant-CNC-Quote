@@ -53,6 +53,23 @@ def test_per_part_rounding_example_aluminium_33x21x17_quantity_100(
     assert quote.total == "802.80"
 
 
+def test_breakdown_marks_information_and_additive_charge_lines(
+    catalogue: Catalogue,
+) -> None:
+    quote = calculate_quotes("aluminium-6061", (50, 40, 20), 25, catalogue)[
+        "standard"
+    ]
+
+    assert [line.kind for line in quote.breakdown] == [
+        "info",
+        "info",
+        "charge",
+        "charge",
+        "charge",
+        "charge",
+    ]
+
+
 @pytest.mark.parametrize(
     ("lead_time", "expected_total", "expected_adjustment", "delivery_days"),
     [
@@ -195,14 +212,14 @@ def test_setup_fee_is_not_discounted(catalogue: Catalogue) -> None:
     assert quote.total == "699.60"
 
 
-def test_additive_charge_lines_sum_to_total_for_every_lead_time(
+def test_charge_kind_lines_sum_to_total_for_every_lead_time(
     catalogue: Catalogue,
 ) -> None:
     quotes = calculate_quotes("brass-c360", (13, 27, 8), 11, catalogue)
 
     for quote in quotes.values():
         charge_total = sum(
-            (Decimal(line.value) for line in quote.breakdown if line.role == "charge"),
+            (Decimal(line.value) for line in quote.breakdown if line.kind == "charge"),
             start=Decimal("0"),
         )
         assert charge_total == Decimal(quote.total)
