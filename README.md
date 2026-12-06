@@ -3,8 +3,8 @@
 ## Overview
 
 An instant CNC quote application with a FastAPI API and an Angular frontend.
-The backend currently provides a catalogue-driven pricing core; HTTP quote
-endpoints and the frontend quote flow are TBD in later milestones.
+The backend provides a catalogue-driven pricing core and a quote API; the
+frontend quote flow is TBD in later milestones.
 
 ## Prerequisites
 
@@ -27,6 +27,18 @@ uvicorn app.main:app --reload
 ```
 
 The health endpoint is available at `http://localhost:8000/health`.
+Submit `POST http://localhost:8000/api/quote` with `material`, three
+`dimensions_mm` values in length/width/height order, and `quantity`. The
+response includes each lead-time option; its `lineItems` carry a `kind` of
+`charge` or `info`.
+
+```json
+{
+  "material": "aluminium-6061",
+  "dimensions_mm": [50, 40, 20],
+  "quantity": 25
+}
+```
 
 ## Run Frontend
 
@@ -62,8 +74,10 @@ those details. Per-part cost is rounded to cents before multiplying by quantity.
 For aluminium 6061 at 33 x 21 x 17 mm and quantity 100, this gives 9.41 per
 part, 941.00 parts subtotal, and 802.80 standard total. The lead-time
 adjustment is the rounded final total minus the discounted base so displayed
-charge lines reconcile exactly. The Angular app uses standalone components,
-and its dev-server proxy forwards `/api` requests to the backend.
+charge lines reconcile exactly. The HTTP layer maps domain validation errors to
+422 responses with field information and exposes the pricing line `kind`
+directly. The Angular app uses standalone components, and its dev-server proxy
+forwards `/api` requests to the backend.
 
 Why: extending the rounded per-part price makes the quoted unit amount reconcile
 directly with the parts subtotal; separate `info` and `charge` kinds make clear
@@ -77,10 +91,9 @@ which breakdown lines add to the total.
 ## Trade-offs
 
 The API and frontend are separate processes with no persistence or
-authentication, as required by the assignment. Quote HTTP endpoints and
-frontend quote interaction are TBD in later milestones. Python dependencies
-use bounded version ranges; npm's lockfile records the installed frontend
-dependency tree.
+authentication, as required by the assignment. Frontend quote interaction is
+TBD in later milestones. Python dependencies use bounded version ranges; npm's
+lockfile records the installed frontend dependency tree.
 
 ## With more time
 
