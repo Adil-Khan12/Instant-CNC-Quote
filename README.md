@@ -3,8 +3,8 @@
 ## Overview
 
 An instant CNC quote application with a FastAPI API and an Angular frontend.
-The project is being built in milestones; this repository currently contains
-the initial application scaffolding.
+The backend currently provides a catalogue-driven pricing core; HTTP quote
+endpoints and the frontend quote flow are TBD in later milestones.
 
 ## Prerequisites
 
@@ -53,27 +53,31 @@ npm test -- --watch=false
 
 ## Approach
 
-The API starts with a small FastAPI app and a health route; business logic will
-be introduced in separate layers in later milestones. The Angular app uses
-standalone components, and its dev-server proxy keeps API requests on the
-frontend origin.
+The pricing service is pure Python: a typed loader reads prices and rules from
+`backend/app/data/catalogue.json`, and pricing functions receive that catalogue
+explicitly. Money uses `Decimal` and one `ROUND_HALF_UP` helper. Volume and
+per-part cost are informational breakdown details; additive charge lines sum
+to the total without double-counting those details. Per-part cost is rounded
+before extending quantity; the lead-time adjustment is the rounded final total
+minus the discounted base so displayed charge lines reconcile exactly. The
+Angular app uses standalone components, and its dev-server proxy forwards
+`/api` requests to the backend.
 
-Why: keeping the application entry point minimal makes it easy to boot and
-test independently before adding quote behavior; the dev proxy avoids requiring
-frontend CORS configuration during local development.
-
-Quote behavior and pricing separation: TBD in later milestones.
+Why: separating informational details from charge lines makes the arithmetic
+auditable while keeping the pricing service independent of HTTP.
 
 ## Assumptions
 
-- The frontend will run on Node.js 22.22.3 or a compatible newer Node.js
-  release, as required by Angular CLI 22.3.0.
+- The frontend runs on the pinned Node.js 22.22.3 required by Angular CLI
+  22.3.0.
 
 ## Trade-offs
 
 The API and frontend are separate processes with no persistence or
-authentication, as required by the assignment. Python dependencies use bounded
-version ranges; npm's lockfile records the installed frontend dependency tree.
+authentication, as required by the assignment. Quote HTTP endpoints and
+frontend quote interaction are TBD in later milestones. Python dependencies
+use bounded version ranges; npm's lockfile records the installed frontend
+dependency tree.
 
 ## With more time
 
