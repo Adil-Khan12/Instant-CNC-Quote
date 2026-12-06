@@ -155,6 +155,19 @@ The Angular development server proxies `/api` requests to
 
 ## Tests
 
+From the repository root, run the focused or complete test targets:
+
+```powershell
+make test-api
+make test-web
+make test
+```
+
+The frontend suite uses Angular's `HttpTestingController` and `fakeAsync` to
+test requests and debounce timing deterministically, without network access.
+
+The individual test commands are:
+
 ```powershell
 cd backend
 pytest
