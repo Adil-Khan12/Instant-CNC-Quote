@@ -1,0 +1,44 @@
+{
+  "materials": {
+    "aluminium-6061": "0.12",
+    "stainless-304": "0.30",
+    "brass-c360": "0.25",
+    "pom": "0.06"
+  },
+  "machining": {
+    "setup_fee": "50.00",
+    "cost_per_part": "8.00",
+    "max_size_mm": [400, 400, 150]
+  },
+  "discount_tiers": [
+    {
+      "min_quantity": 1,
+      "max_quantity": 9,
+      "rate": "0"
+    },
+    {
+      "min_quantity": 10,
+      "max_quantity": 99,
+      "rate": "0.10"
+    },
+    {
+      "min_quantity": 100,
+      "max_quantity": null,
+      "rate": "0.20"
+    }
+  ],
+  "lead_times": {
+    "economy": {
+      "multiplier": "0.9",
+      "delivery_days": 10
+    },
+    "standard": {
+      "multiplier": "1.0",
+      "delivery_days": 5
+    },
+    "expedited": {
+      "multiplier": "1.5",
+      "delivery_days": 2
+    }
+  }
+}
