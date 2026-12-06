@@ -19,7 +19,6 @@
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -28,7 +27,6 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "jsdom": "^31.0.0",
-    "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0",
     "zone.js": "^0.16.3"
