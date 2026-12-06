@@ -127,9 +127,11 @@ Example response (material and process costs are intentionally omitted):
 positive dimensions in millimetres. It returns one estimate per lead time.
 
 ```powershell
+$body = '{"material":"aluminium-6061","quantity":25,"dimensionsMm":{"length":50,"width":40,"height":20}}'
+$curlBody = $body.Replace('"', '\"')
 curl.exe --request POST http://localhost:8000/api/quotes `
   --header "Content-Type: application/json" `
-  --data '{"material":"aluminium-6061","quantity":25,"dimensionsMm":{"length":50,"width":40,"height":20}}'
+  --data-raw $curlBody
 ```
 
 Quantity must be an integer from `1` through `100000`.
