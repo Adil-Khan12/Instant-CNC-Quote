@@ -50,7 +50,11 @@ npm test -- --watch=false
 
 ## Approach
 
-Not documented yet.
+The API starts with a small FastAPI app and a health route; business logic will
+be introduced in separate layers in later milestones.
+
+Why: keeping the application entry point minimal makes it easy to boot and
+test independently before adding quote behavior.
 
 ## Assumptions
 
