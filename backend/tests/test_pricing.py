@@ -40,6 +40,19 @@ def test_worked_example_matches_exact_quote(catalogue: Catalogue) -> None:
     assert quote.delivery_days == 5
 
 
+def test_per_part_rounding_example_aluminium_33x21x17_quantity_100(
+    catalogue: Catalogue,
+) -> None:
+    quote = calculate_quotes("aluminium-6061", (33, 21, 17), 100, catalogue)[
+        "standard"
+    ]
+    lines = _line_values(quote.breakdown)
+
+    assert lines["Per-part cost"] == "9.41"
+    assert lines["Parts subtotal"] == "941.00"
+    assert quote.total == "802.80"
+
+
 @pytest.mark.parametrize(
     ("lead_time", "expected_total", "expected_adjustment", "delivery_days"),
     [
@@ -153,6 +166,7 @@ def test_wrong_dimension_count_has_field_information(catalogue: Catalogue) -> No
         calculate_quotes("aluminium-6061", (10, 10), 1, catalogue)
 
     assert error.value.field == "dimensions_mm"
+
 
 @pytest.mark.parametrize("quantity", [0, -1, 1.5, 2.0, True])
 def test_invalid_quantities_are_rejected(catalogue: Catalogue, quantity: object) -> None:
