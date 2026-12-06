@@ -9,12 +9,12 @@ the initial application scaffolding.
 ## Prerequisites
 
 - Python 3.12.8
-- Node.js 22.22.3 or another Angular CLI-supported release (used to run
-  Angular CLI 22.3.0)
+- Node.js 22.22.3 (pinned in `frontend/.nvmrc`; required by Angular CLI
+  22.3.0)
 - npm 11.6.2
 
-The machine's globally installed Node.js was 22.19.0, so Node.js 22.22.3 was
-used through a temporary Node package to generate and verify the frontend.
+The machine's globally installed Node.js was 22.19.0; Node.js 22.22.3 was used
+through a temporary Node package to generate and verify the frontend.
 
 ## Run API
 
@@ -62,6 +62,8 @@ Why: keeping the application entry point minimal makes it easy to boot and
 test independently before adding quote behavior; the dev proxy avoids requiring
 frontend CORS configuration during local development.
 
+Quote behavior and pricing separation: TBD in later milestones.
+
 ## Assumptions
 
 - The frontend will run on Node.js 22.22.3 or a compatible newer Node.js
@@ -75,5 +77,4 @@ version ranges; npm's lockfile records the installed frontend dependency tree.
 
 ## With more time
 
-Implement the catalogue-driven quote flow, keep pricing and business validation
-on the API, and add focused API, unit, and frontend tests for quote behavior.
+TBD in later milestones.
