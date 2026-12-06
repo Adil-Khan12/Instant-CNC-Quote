@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.api.dependencies import get_catalogue
+from app.api.routing import DecimalJSONRoute
 from app.data.catalogue import Catalogue
 from app.schemas.quote import (
     LeadTimeResponse,
@@ -13,7 +14,7 @@ from app.schemas.quote import (
 )
 from app.services.quotes import build_quote
 
-router = APIRouter(prefix="/api")
+router = APIRouter(prefix="/api", route_class=DecimalJSONRoute)
 
 
 @router.post("/quotes", response_model=QuoteResponse)

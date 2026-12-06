@@ -7,10 +7,13 @@ from app.domain.exceptions import (
     ExceedsMaxSize,
     InvalidDimensions,
     InvalidQuantity,
+    MultiplePricingValidationErrors,
+    PricingValidationError,
     UnknownMaterial,
 )
 
 MONEY_QUANTUM = Decimal("0.01")
+MAX_QUANTITY = 100_000
 DIMENSION_NAMES = ("length", "width", "height")
 DimensionValue = Decimal | int | float | str
 
@@ -58,29 +61,46 @@ def _parse_dimensions(
         )
 
     parsed: list[Decimal] = []
+    errors: list[PricingValidationError] = []
     for axis, raw_value, maximum in zip(
         DIMENSION_NAMES, dimensions_mm, catalogue.max_size_mm
     ):
         if isinstance(raw_value, bool):
-            raise InvalidDimensions(
-                f"dimensions_mm.{axis}",
-                f"{axis.capitalize()} must be greater than 0 mm",
+            errors.append(
+                InvalidDimensions(
+                    f"dimensions_mm.{axis}",
+                    f"{axis.capitalize()} must be greater than 0 mm",
+                )
             )
+            parsed.append(Decimal("0"))
+            continue
         try:
             value = Decimal(str(raw_value))
         except (InvalidOperation, ValueError):
-            raise InvalidDimensions(
-                f"dimensions_mm.{axis}",
-                f"{axis.capitalize()} must be greater than 0 mm",
-            ) from None
-        if not value.is_finite() or value <= 0:
-            raise InvalidDimensions(
-                f"dimensions_mm.{axis}",
-                f"{axis.capitalize()} must be greater than 0 mm",
+            errors.append(
+                InvalidDimensions(
+                    f"dimensions_mm.{axis}",
+                    f"{axis.capitalize()} must be a valid number",
+                )
             )
+            parsed.append(Decimal("0"))
+            continue
+        if not value.is_finite() or value <= 0:
+            errors.append(
+                InvalidDimensions(
+                    f"dimensions_mm.{axis}",
+                    f"{axis.capitalize()} must be greater than 0 mm",
+                )
+            )
+            parsed.append(Decimal("0"))
+            continue
         if value > maximum:
-            raise ExceedsMaxSize(f"dimensions_mm.{axis}", str(value), maximum)
+            errors.append(ExceedsMaxSize(f"dimensions_mm.{axis}", str(value), maximum))
         parsed.append(value)
+    if errors:
+        if len(errors) == 1:
+            raise errors[0]
+        raise MultiplePricingValidationErrors(errors)
     return parsed[0], parsed[1], parsed[2]
 
 
@@ -155,6 +175,11 @@ def calculate_quotes(
         raise UnknownMaterial(material)
     if type(quantity) is not int or quantity <= 0:
         raise InvalidQuantity("Quantity must be a positive integer")
+    if quantity > MAX_QUANTITY:
+        raise InvalidQuantity(
+            f"Quantity must be at most {MAX_QUANTITY}",
+            code="exceeds_max",
+        )
 
     length, width, height = _parse_dimensions(dimensions_mm, catalogue)
     volume_cm3 = length * width * height / Decimal("1000")

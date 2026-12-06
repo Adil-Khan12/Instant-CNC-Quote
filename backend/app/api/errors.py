@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 from fastapi import Request
@@ -5,8 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.domain.exceptions import PricingValidationError
+from app.domain.exceptions import MultiplePricingValidationErrors, PricingValidationError
 from app.schemas.errors import ErrorDetail, ErrorField, ErrorResponse
+
+logger = logging.getLogger(__name__)
 
 
 def _camel_case(segment: str) -> str:
@@ -74,12 +77,24 @@ async def pricing_validation_error_handler(
     request: Request,
     error: PricingValidationError,
 ) -> JSONResponse:
-    field = ".".join(_camel_case(segment) for segment in error.field.split("."))
+    errors = (
+        error.errors
+        if isinstance(error, MultiplePricingValidationErrors)
+        else (error,)
+    )
+    fields = [
+        ErrorField(
+            field=".".join(_camel_case(segment) for segment in item.field.split(".")),
+            code=item.code,
+            message=item.message,
+        )
+        for item in errors
+    ]
     return _response(
         422,
         "validation_error",
         error.message,
-        [ErrorField(field=field, code=error.code, message=error.message)],
+        fields,
     )
 
 
@@ -92,5 +107,22 @@ async def http_exception_error_handler(
         error.status_code,
         "http_error",
         message,
+        [],
+    )
+
+
+async def unhandled_exception_error_handler(
+    request: Request,
+    error: Exception,
+) -> JSONResponse:
+    logger.exception(
+        "Unhandled exception processing %s %s",
+        request.method,
+        request.url.path,
+    )
+    return _response(
+        500,
+        "internal_error",
+        "An unexpected server error occurred",
         [],
     )

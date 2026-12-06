@@ -66,6 +66,8 @@ curl.exe --request POST http://localhost:8000/api/quotes `
   --data '{"material":"aluminium-6061","quantity":25,"dimensionsMm":{"length":50,"width":40,"height":20}}'
 ```
 
+Quantity must be an integer from `1` through `100000`.
+
 Example response for a request made on `2026-12-06`:
 
 ```json
@@ -187,6 +189,8 @@ which breakdown lines add to the total.
 
 - The frontend runs on the pinned Node.js 22.22.3 required by Angular CLI
   22.3.0.
+- Quantity is capped at 100000 to keep quote calculation bounded while
+  supporting large production orders.
 
 ## Trade-offs
 

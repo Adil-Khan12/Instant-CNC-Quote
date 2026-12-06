@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from httpx import Response
 import pytest
 
+from app.api import quote as quote_api
 from app.main import app
 
 client = TestClient(app)
@@ -15,16 +16,18 @@ QUOTE_REQUEST = {
 }
 
 
-def _assert_validation_error(
+def _assert_error_shape(
     response: Response,
+    status_code: int,
+    error_code: str,
     expected_fields: set[tuple[str, str]],
 ) -> None:
-    assert response.status_code == 422
+    assert response.status_code == status_code
     body = response.json()
     assert set(body) == {"error"}
     error = body["error"]
     assert set(error) == {"code", "message", "fields"}
-    assert error["code"] == "validation_error"
+    assert error["code"] == error_code
     assert error["message"]
     assert {
         (field["field"], field["code"]) for field in error["fields"]
@@ -32,6 +35,13 @@ def _assert_validation_error(
     for field in error["fields"]:
         assert set(field) == {"field", "code", "message"}
         assert field["message"]
+
+
+def _assert_validation_error(
+    response: Response,
+    expected_fields: set[tuple[str, str]],
+) -> None:
+    _assert_error_shape(response, 422, "validation_error", expected_fields)
 
 
 def test_catalogue_returns_frontend_fields_without_pricing_costs() -> None:
@@ -176,6 +186,40 @@ def test_wrong_quantity_type_has_consistent_error_shape() -> None:
     _assert_validation_error(response, {("quantity", "invalid_type")})
 
 
+def test_boolean_quantity_is_rejected() -> None:
+    response = client.post("/api/quotes", json={**QUOTE_REQUEST, "quantity": True})
+
+    _assert_validation_error(response, {("quantity", "invalid_type")})
+
+
+def test_null_quantity_is_rejected() -> None:
+    response = client.post("/api/quotes", json={**QUOTE_REQUEST, "quantity": None})
+
+    _assert_validation_error(response, {("quantity", "invalid_type")})
+
+
+def test_quantity_above_cap_is_rejected() -> None:
+    response = client.post(
+        "/api/quotes",
+        json={**QUOTE_REQUEST, "quantity": 100_001},
+    )
+
+    _assert_validation_error(response, {("quantity", "exceeds_max")})
+    assert response.json()["error"]["fields"][0]["message"] == (
+        "Quantity must be at most 100000"
+    )
+
+
+def test_quantity_at_cap_is_accepted() -> None:
+    response = client.post(
+        "/api/quotes",
+        json={**QUOTE_REQUEST, "quantity": 100_000},
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()["quotes"]) == 3
+
+
 def test_wrong_dimension_type_has_consistent_error_shape() -> None:
     response = client.post(
         "/api/quotes",
@@ -187,6 +231,51 @@ def test_wrong_dimension_type_has_consistent_error_shape() -> None:
 
     _assert_validation_error(
         response, {("dimensionsMm.height", "invalid_type")}
+    )
+
+
+@pytest.mark.parametrize(
+    ("dimension_json", "expected_code"),
+    [
+        ("NaN", "invalid_value"),
+        ("Infinity", "invalid_value"),
+        ("9" * 5000, "exceeds_max"),
+    ],
+)
+def test_non_finite_and_huge_dimensions_return_422(
+    dimension_json: str,
+    expected_code: str,
+) -> None:
+    response = client.post(
+        "/api/quotes",
+        content=(
+            '{"material":"aluminium-6061","quantity":25,"dimensionsMm":'
+            '{"length":'
+            + dimension_json
+            + ',"width":40,"height":20}}'
+        ),
+        headers={"Content-Type": "application/json"},
+    )
+
+    _assert_validation_error(
+        response,
+        {("dimensionsMm.length", expected_code)},
+    )
+
+
+def test_dimension_json_numbers_preserve_decimal_precision() -> None:
+    response = client.post(
+        "/api/quotes",
+        content=(
+            '{"material":"aluminium-6061","quantity":25,"dimensionsMm":'
+            '{"length":400.0000000000000001,"width":40,"height":20}}'
+        ),
+        headers={"Content-Type": "application/json"},
+    )
+
+    _assert_validation_error(
+        response,
+        {("dimensionsMm.length", "exceeds_max")},
     )
 
 
@@ -263,6 +352,28 @@ def test_part_larger_than_max_size_has_axis_specific_errors(
     assert response.json()["error"]["fields"][0]["message"] == message
 
 
+def test_multiple_oversized_dimensions_return_separate_field_errors() -> None:
+    response = client.post(
+        "/api/quotes",
+        json={
+            **QUOTE_REQUEST,
+            "dimensionsMm": {
+                "length": 401,
+                "width": 40,
+                "height": 151,
+            },
+        },
+    )
+
+    _assert_validation_error(
+        response,
+        {
+            ("dimensionsMm.length", "exceeds_max"),
+            ("dimensionsMm.height", "exceeds_max"),
+        },
+    )
+
+
 def test_malformed_json_has_consistent_error_shape() -> None:
     response = client.post(
         "/api/quotes",
@@ -271,3 +382,17 @@ def test_malformed_json_has_consistent_error_shape() -> None:
     )
 
     _assert_validation_error(response, {("body", "malformed_json")})
+
+
+def test_unhandled_exception_returns_consistent_500_error_shape(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_quote(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("internal detail")
+
+    monkeypatch.setattr(quote_api, "build_quote", fail_quote)
+    test_client = TestClient(app, raise_server_exceptions=False)
+    response = test_client.post("/api/quotes", json=QUOTE_REQUEST)
+
+    _assert_error_shape(response, 500, "internal_error", set())
+    assert response.json()["error"]["message"] == "An unexpected server error occurred"

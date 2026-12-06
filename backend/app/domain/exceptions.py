@@ -6,6 +6,16 @@ class PricingValidationError(ValueError):
         super().__init__(message)
 
 
+class MultiplePricingValidationErrors(PricingValidationError):
+    def __init__(self, errors: list[PricingValidationError]) -> None:
+        self.errors = tuple(errors)
+        super().__init__(
+            "dimensions_mm",
+            "invalid_value",
+            "One or more dimensions are invalid",
+        )
+
+
 class UnknownMaterial(PricingValidationError):
     def __init__(self, material: str) -> None:
         super().__init__("material", "unknown_material", f"Unknown material: {material}")
@@ -27,5 +37,5 @@ class ExceedsMaxSize(PricingValidationError):
 
 
 class InvalidQuantity(PricingValidationError):
-    def __init__(self, message: str) -> None:
-        super().__init__("quantity", "invalid_value", message)
+    def __init__(self, message: str, code: str = "invalid_value") -> None:
+        super().__init__("quantity", code, message)
