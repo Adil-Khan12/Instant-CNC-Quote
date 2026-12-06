@@ -180,8 +180,9 @@ charge lines reconcile exactly. The HTTP layer maps domain validation errors to
 422 responses with field information. The API exposes catalogue options
 without cost data and includes line `kind` in quote results. The Angular
 standalone form loads its material options through a typed API service and
-limits client validation to required, numeric, and positive inputs. Live quote
-submission remains out of scope until M4.
+limits client validation to required, numeric, and positive inputs, plus an
+integer quantity. Catalogue max size is displayed as a hint, not enforced in
+the frontend. Live quote submission remains out of scope until M4.
 
 Why: extending the rounded per-part price makes the quoted unit amount reconcile
 directly with the parts subtotal; separate `info` and `charge` kinds make clear
