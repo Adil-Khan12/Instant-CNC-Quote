@@ -27,16 +27,115 @@ uvicorn app.main:app --reload
 ```
 
 The health endpoint is available at `http://localhost:8000/health`.
-Submit `POST http://localhost:8000/api/quote` with `material`, three
-`dimensions_mm` values in length/width/height order, and `quantity`. The
-response includes each lead-time option; its `lineItems` carry a `kind` of
-`charge` or `info`.
+
+### Catalogue
+
+```powershell
+curl.exe http://localhost:8000/api/catalogue
+```
+
+Example response (material and process costs are intentionally omitted):
 
 ```json
 {
-  "material": "aluminium-6061",
-  "dimensions_mm": [50, 40, 20],
-  "quantity": 25
+  "materials": [
+    {"code": "aluminium-6061", "name": "Aluminium 6061"},
+    {"code": "stainless-304", "name": "Stainless Steel 304"},
+    {"code": "brass-c360", "name": "Brass C360"},
+    {"code": "pom", "name": "POM"}
+  ],
+  "maxSize": {"length": 400, "width": 400, "height": 150},
+  "leadTimes": [
+    {"code": "economy", "label": "Economy", "days": 10},
+    {"code": "standard", "label": "Standard", "days": 5},
+    {"code": "expedited", "label": "Expedited", "days": 2}
+  ],
+  "discountTiers": [
+    {"minQuantity": 1, "maxQuantity": 9, "discountPercent": "0"},
+    {"minQuantity": 10, "maxQuantity": 99, "discountPercent": "10"},
+    {"minQuantity": 100, "maxQuantity": null, "discountPercent": "20"}
+  ]
+}
+```
+
+### Quote
+
+```powershell
+curl.exe --request POST http://localhost:8000/api/quotes `
+  --header "Content-Type: application/json" `
+  --data '{"material":"aluminium-6061","quantity":25,"dimensionsMm":{"length":50,"width":40,"height":20}}'
+```
+
+Example response for a request made on `2026-12-06`:
+
+```json
+{
+  "currency": "USD",
+  "quotes": [
+    {
+      "leadTime": {"code": "economy", "label": "Economy", "days": 10},
+      "estimatedDelivery": "2026-12-16",
+      "lines": [
+        {"code": "volume", "label": "Volume", "amount": "40 cm³", "kind": "info"},
+        {"code": "per_part_cost", "label": "Per-part cost", "amount": "12.80", "kind": "info"},
+        {"code": "parts_subtotal", "label": "Parts subtotal", "amount": "320.00", "kind": "charge"},
+        {"code": "quantity_discount", "label": "Quantity discount", "amount": "-32.00", "kind": "charge"},
+        {"code": "setup_fee", "label": "Setup fee", "amount": "50.00", "kind": "charge"},
+        {"code": "lead_time_adjustment", "label": "Lead time adjustment", "amount": "-33.80", "kind": "charge"}
+      ],
+      "total": "304.20",
+      "unitPrice": "12.17"
+    },
+    {
+      "leadTime": {"code": "standard", "label": "Standard", "days": 5},
+      "estimatedDelivery": "2026-12-11",
+      "lines": [
+        {"code": "volume", "label": "Volume", "amount": "40 cm³", "kind": "info"},
+        {"code": "per_part_cost", "label": "Per-part cost", "amount": "12.80", "kind": "info"},
+        {"code": "parts_subtotal", "label": "Parts subtotal", "amount": "320.00", "kind": "charge"},
+        {"code": "quantity_discount", "label": "Quantity discount", "amount": "-32.00", "kind": "charge"},
+        {"code": "setup_fee", "label": "Setup fee", "amount": "50.00", "kind": "charge"},
+        {"code": "lead_time_adjustment", "label": "Lead time adjustment", "amount": "0.00", "kind": "charge"}
+      ],
+      "total": "338.00",
+      "unitPrice": "13.52"
+    },
+    {
+      "leadTime": {"code": "expedited", "label": "Expedited", "days": 2},
+      "estimatedDelivery": "2026-12-08",
+      "lines": [
+        {"code": "volume", "label": "Volume", "amount": "40 cm³", "kind": "info"},
+        {"code": "per_part_cost", "label": "Per-part cost", "amount": "12.80", "kind": "info"},
+        {"code": "parts_subtotal", "label": "Parts subtotal", "amount": "320.00", "kind": "charge"},
+        {"code": "quantity_discount", "label": "Quantity discount", "amount": "-32.00", "kind": "charge"},
+        {"code": "setup_fee", "label": "Setup fee", "amount": "50.00", "kind": "charge"},
+        {"code": "lead_time_adjustment", "label": "Lead time adjustment", "amount": "169.00", "kind": "charge"}
+      ],
+      "total": "507.00",
+      "unitPrice": "20.28"
+    }
+  ]
+}
+```
+
+All monetary amounts are two-decimal strings. The volume is a descriptive
+`kind: "info"` line; other informational lines are not additive, and
+`kind: "charge"` lines sum to `total`.
+Validation failures return HTTP 422 with field paths in the request's camelCase:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Height must be at most 150 mm",
+    "fields": [
+      {
+        "field": "dimensionsMm.height",
+        "code": "exceeds_max",
+        "message": "Height must be at most 150 mm"
+      }
+    ]
+  }
 }
 ```
 
@@ -75,9 +174,10 @@ For aluminium 6061 at 33 x 21 x 17 mm and quantity 100, this gives 9.41 per
 part, 941.00 parts subtotal, and 802.80 standard total. The lead-time
 adjustment is the rounded final total minus the discounted base so displayed
 charge lines reconcile exactly. The HTTP layer maps domain validation errors to
-422 responses with field information and exposes the pricing line `kind`
-directly. The Angular app uses standalone components, and its dev-server proxy
-forwards `/api` requests to the backend.
+422 responses with field information. The API exposes catalogue options
+without cost data and includes line `kind` in quote results. The Angular app
+uses standalone components, and its dev-server proxy forwards `/api` requests
+to the backend.
 
 Why: extending the rounded per-part price makes the quoted unit amount reconcile
 directly with the parts subtotal; separate `info` and `charge` kinds make clear
