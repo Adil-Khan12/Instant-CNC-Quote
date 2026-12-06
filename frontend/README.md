@@ -1,59 +1,109 @@
-# Frontend
+# Frontend Setup
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Angular frontend for Instant CNC Quote. This guide contains the frontend's
+version requirements, installation, run, test, and build steps on Windows.
 
-## Development server
+## Requirements
 
-To start a local development server, run:
+- Node.js **22.22.3** (Angular CLI 22.3.0 requirement; pinned in `.nvmrc`)
+- npm **11.6.2** (declared by `package.json`)
+- FastAPI backend running at `http://localhost:8000` for catalogue and quote
+  requests
 
-```bash
-ng serve
+Check Node and npm in PowerShell:
+
+```powershell
+node --version
+npm --version
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Node must print `v22.22.3`. If `node` is missing or the version is different,
+install the [Node.js 22.22.3 Windows x64
+installer](https://nodejs.org/dist/v22.22.3/node-v22.22.3-x64.msi), keep
+**Add to PATH** enabled, and reopen PowerShell or VS Code. `nvm` is optional;
+you do not need a global Angular CLI.
 
-## Code scaffolding
+If needed, install the project's npm version after Node is available:
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+npm install --global npm@11.6.2
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Install
 
-```bash
-ng generate --help
+Run from the repository root:
+
+```powershell
+npm --prefix frontend ci
 ```
 
-## Building
+Or change to this directory and run `npm ci`.
 
-To build the project run:
+## Start the frontend
 
-```bash
-ng build
+From the repository root:
+
+```powershell
+npm --prefix frontend start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Or, from the `frontend` directory:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```powershell
+npm start
 ```
 
-## Running end-to-end tests
+You can also start the development server with Angular CLI from this directory:
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
+```powershell
+npx ng serve
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+This uses the project-local Angular CLI. If you have a compatible global CLI
+installed, `ng serve` works too; check `ng version` if you see a CLI or Node
+version error. `npm start` is the simplest option because it always uses the
+project's installed CLI. Run the backend in a separate terminal; its setup
+instructions are in [backend/README.md](../backend/README.md).
 
-## Additional Resources
+The development server proxies `/api` requests to `http://localhost:8000`.
+If the terminal reports `ECONNREFUSED` for `/api/catalogue`, start the backend
+and check `http://localhost:8000/health`.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## End-to-end smoke test
+
+1. Select Aluminium 6061.
+2. Enter dimensions **50 × 40 × 20 mm** and quantity **25**.
+3. Confirm Standard displays **USD 338.00** total and **USD 13.52** per part.
+4. Select another lead time, then edit a dimension and confirm the estimate
+   updates.
+
+The main [setup guide](../SETUP.md) describes the two-terminal workflow.
+
+## Tests and production build
+
+From the repository root:
+
+```powershell
+npm --prefix frontend test -- --watch=false
+npm --prefix frontend run build
+```
+
+Or from this directory:
+
+```powershell
+npm test -- --watch=false
+npm run build
+```
+
+The tests use `HttpTestingController` and `fakeAsync`; they do not call a live
+backend. The production build is written under `frontend\dist\frontend`.
+
+## Makefile shortcuts
+
+From the repository root, GNU Make can run:
+
+```powershell
+make web
+make test-web
+make build-web
+```

@@ -4,6 +4,9 @@ This guide covers installing dependencies, starting the FastAPI backend and
 Angular frontend, checking the live quote flow, and running tests. Run commands
 from the repository root unless a step says otherwise.
 
+For component-specific installation and commands, see the
+[backend guide](./backend/README.md) and [frontend guide](./frontend/README.md).
+
 ## 1. Prerequisites
 
 - Python 3.12.8
