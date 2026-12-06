@@ -19,7 +19,7 @@
     }
 
     <label for="quantity">Quantity</label>
-    <input id="quantity" type="number" step="any" formControlName="quantity" />
+    <input id="quantity" type="number" step="1" formControlName="quantity" />
     @if (fieldError(form.controls.quantity, 'Quantity'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
     }
@@ -50,4 +50,8 @@
       </p>
     }
   </form>
+  <p class="hint">
+    Maximum part size: {{ options.maxSize.length }} x
+    {{ options.maxSize.width }} x {{ options.maxSize.height }} mm.
+  </p>
 }

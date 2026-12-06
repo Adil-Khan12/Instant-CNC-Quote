@@ -5,8 +5,8 @@ import {
   CatalogueResponse,
   QuoteRequest,
   QuoteResponse,
-} from '../models/quote-api.model';
-import { QuoteApiService } from '../services/quote-api.service';
+} from '../../core/models/quote-api.model';
+import { QuoteApiService } from '../../core/services/quote-api.service';
 import { QuoteFormComponent } from './quote-form.component';
 
 const CATALOGUE: CatalogueResponse = {
@@ -67,6 +67,9 @@ describe('QuoteFormComponent', () => {
       'aluminium-6061',
       'stainless-304',
     ]);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Maximum part size: 400 x 400 x 150 mm.',
+    );
   });
 
   it('shows a loading state while the catalogue request is pending', () => {
@@ -125,11 +128,29 @@ describe('QuoteFormComponent', () => {
     );
   });
 
-  it('accepts basic positive numbers without doing pricing or business validation', () => {
+  it('requires an integer quantity', () => {
     createForm();
     component.form.setValue({
       material: 'aluminium-6061',
       quantity: 2.5,
+      length: 50,
+      width: 40,
+      height: 20,
+    });
+    component.validateInputs();
+    fixture.detectChanges();
+
+    expect(component.form.controls.quantity.hasError('integer')).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(
+      'Quantity must be a whole number.',
+    );
+  });
+
+  it('accepts basic positive numbers without doing pricing or business validation', () => {
+    createForm();
+    component.form.setValue({
+      material: 'aluminium-6061',
+      quantity: 3,
       length: 401,
       width: 40,
       height: 151,
@@ -140,6 +161,9 @@ describe('QuoteFormComponent', () => {
     expect(component.form.valid).toBe(true);
     expect(fixture.nativeElement.textContent).toContain(
       'Quote calculation will be available in the next milestone.',
+    );
+    expect(fixture.nativeElement.textContent).toContain(
+      'Maximum part size: 400 x 400 x 150 mm.',
     );
     expect(createQuoteCalls).toBe(0);
   });

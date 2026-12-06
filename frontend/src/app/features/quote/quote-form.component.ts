@@ -9,8 +9,8 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { CatalogueResponse } from '../models/quote-api.model';
-import { QuoteApiService } from '../services/quote-api.service';
+import { CatalogueResponse } from '../../core/models/quote-api.model';
+import { QuoteApiService } from '../../core/services/quote-api.service';
 
 const positiveNumberValidator: ValidatorFn = (control: AbstractControl) => {
   const value: unknown = control.value;
@@ -20,6 +20,16 @@ const positiveNumberValidator: ValidatorFn = (control: AbstractControl) => {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
     ? null
     : { positiveNumber: true };
+};
+
+const integerValidator: ValidatorFn = (control: AbstractControl) => {
+  const value: unknown = control.value;
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+  return typeof value === 'number' && Number.isInteger(value)
+    ? null
+    : { integer: true };
 };
 
 @Component({
@@ -44,7 +54,11 @@ export class QuoteFormComponent {
       validators: [Validators.required],
     }),
     quantity: new FormControl<number | null>(null, {
-      validators: [Validators.required, positiveNumberValidator],
+      validators: [
+        Validators.required,
+        positiveNumberValidator,
+        integerValidator,
+      ],
     }),
     length: new FormControl<number | null>(null, {
       validators: [Validators.required, positiveNumberValidator],
@@ -102,6 +116,9 @@ export class QuoteFormComponent {
     }
     if (control.hasError('positiveNumber')) {
       return `${label} must be greater than 0.`;
+    }
+    if (control.hasError('integer')) {
+      return `${label} must be a whole number.`;
     }
     return null;
   }

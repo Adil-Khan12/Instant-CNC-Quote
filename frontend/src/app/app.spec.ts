@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { App } from './app';
-import { CatalogueResponse } from './models/quote-api.model';
-import { QuoteApiService } from './services/quote-api.service';
+import { CatalogueResponse } from './core/models/quote-api.model';
+import { QuoteApiService } from './core/services/quote-api.service';
 
 const CATALOGUE: CatalogueResponse = {
   materials: [{ code: 'aluminium-6061', name: 'Aluminium 6061' }],

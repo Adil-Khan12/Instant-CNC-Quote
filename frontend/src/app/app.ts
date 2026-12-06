@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 
-import { QuoteFormComponent } from './quote-form/quote-form.component';
+import { QuoteFormComponent } from './features/quote/quote-form.component';
 
 @Component({
   selector: 'app-root',
