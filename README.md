@@ -4,7 +4,8 @@
 
 An instant CNC quote application with a FastAPI API and an Angular frontend.
 The backend provides a catalogue-driven pricing core and a quote API; the
-frontend quote flow is TBD in later milestones.
+frontend currently has a catalogue-backed input form with basic validation.
+Submitting live quotes remains for a later milestone.
 
 ## Prerequisites
 
@@ -177,9 +178,10 @@ part, 941.00 parts subtotal, and 802.80 standard total. The lead-time
 adjustment is the rounded final total minus the discounted base so displayed
 charge lines reconcile exactly. The HTTP layer maps domain validation errors to
 422 responses with field information. The API exposes catalogue options
-without cost data and includes line `kind` in quote results. The Angular app
-uses standalone components, and its dev-server proxy forwards `/api` requests
-to the backend.
+without cost data and includes line `kind` in quote results. The Angular
+standalone form loads its material options through a typed API service and
+limits client validation to required, numeric, and positive inputs. Live quote
+submission remains out of scope until M4.
 
 Why: extending the rounded per-part price makes the quoted unit amount reconcile
 directly with the parts subtotal; separate `info` and `charge` kinds make clear
@@ -195,9 +197,9 @@ which breakdown lines add to the total.
 ## Trade-offs
 
 The API and frontend are separate processes with no persistence or
-authentication, as required by the assignment. Frontend quote interaction is
-TBD in later milestones. Python dependencies use bounded version ranges; npm's
-lockfile records the installed frontend dependency tree.
+authentication, as required by the assignment. Frontend quote submission and
+price display are deferred to M4. Python dependencies use bounded version
+ranges; npm's lockfile records the installed frontend dependency tree.
 
 ## With more time
 
