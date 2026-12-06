@@ -9,9 +9,12 @@ the initial application scaffolding.
 ## Prerequisites
 
 - Python 3.12.8
-- Node.js 22.19.0 (Angular CLI 21.2.32 is the latest stable CLI compatible
-  with this installed Node.js version)
+- Node.js 22.22.3 or another Angular CLI-supported release (used to run
+  Angular CLI 22.3.0)
 - npm 11.6.2
+
+The machine's globally installed Node.js was 22.19.0, so Node.js 22.22.3 was
+used through a temporary Node package to generate and verify the frontend.
 
 ## Run API
 
@@ -51,21 +54,26 @@ npm test -- --watch=false
 ## Approach
 
 The API starts with a small FastAPI app and a health route; business logic will
-be introduced in separate layers in later milestones.
+be introduced in separate layers in later milestones. The Angular app uses
+standalone components, and its dev-server proxy keeps API requests on the
+frontend origin.
 
 Why: keeping the application entry point minimal makes it easy to boot and
-test independently before adding quote behavior.
+test independently before adding quote behavior; the dev proxy avoids requiring
+frontend CORS configuration during local development.
 
 ## Assumptions
 
-- Angular CLI 21.2.32 is used because it is the latest stable CLI compatible
-  with the available Node.js 22.19.0 runtime; Angular CLI 22 requires a newer
-  Node.js patch release.
+- The frontend will run on Node.js 22.22.3 or a compatible newer Node.js
+  release, as required by Angular CLI 22.3.0.
 
 ## Trade-offs
 
-Not documented yet.
+The API and frontend are separate processes with no persistence or
+authentication, as required by the assignment. Python dependencies use bounded
+version ranges; npm's lockfile records the installed frontend dependency tree.
 
 ## With more time
 
-Not documented yet.
+Implement the catalogue-driven quote flow, keep pricing and business validation
+on the API, and add focused API, unit, and frontend tests for quote behavior.
