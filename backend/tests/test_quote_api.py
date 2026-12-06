@@ -1,9 +1,9 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 from httpx import Response
-import pytest
 
 from app.api import quote as quote_api
 from app.main import app

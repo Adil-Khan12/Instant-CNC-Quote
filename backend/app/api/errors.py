@@ -6,7 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.domain.exceptions import MultiplePricingValidationErrors, PricingValidationError
+from app.domain.exceptions import (
+    MultiplePricingValidationErrors,
+    PricingValidationError,
+)
 from app.schemas.errors import ErrorDetail, ErrorField, ErrorResponse
 
 logger = logging.getLogger(__name__)
