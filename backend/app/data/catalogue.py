@@ -6,6 +6,12 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class MaterialOption:
+    code: str
+    name: str
+
+
+@dataclass(frozen=True)
 class DiscountTier:
     min_quantity: int
     max_quantity: int | None
@@ -16,11 +22,13 @@ class DiscountTier:
 class LeadTime:
     multiplier: Decimal
     delivery_days: int
+    label: str = ""
 
 
 @dataclass(frozen=True)
 class Catalogue:
     materials: dict[str, Decimal]
+    material_options: tuple[MaterialOption, ...]
     setup_fee: Decimal
     machining_cost_per_part: Decimal
     max_size_mm: tuple[int, int, int]
@@ -51,9 +59,15 @@ def load_catalogue(path: Path | None = None) -> Catalogue:
     with catalogue_path.open(encoding="utf-8") as file:
         raw = json.load(file)
 
+    material_options = tuple(
+        MaterialOption(code=material["code"], name=material["name"])
+        for material in raw["materials"]
+    )
     materials = {
-        name: _decimal(price, f"materials.{name}")
-        for name, price in raw["materials"].items()
+        material["code"]: _decimal(
+            material["cost_per_cm3"], f"materials.{material['code']}"
+        )
+        for material in raw["materials"]
     }
 
     machining = raw["machining"]
@@ -79,12 +93,14 @@ def load_catalogue(path: Path | None = None) -> Catalogue:
             delivery_days=_positive_int(
                 details["delivery_days"], f"{name}.delivery_days"
             ),
+            label=details["label"],
         )
         for name, details in raw["lead_times"].items()
     }
 
     return Catalogue(
         materials=materials,
+        material_options=material_options,
         setup_fee=_decimal(machining["setup_fee"], "machining.setup_fee"),
         machining_cost_per_part=_decimal(
             machining["cost_per_part"], "machining.cost_per_part"

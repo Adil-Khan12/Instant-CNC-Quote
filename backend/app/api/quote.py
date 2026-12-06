@@ -1,47 +1,58 @@
-from functools import lru_cache
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
 
-from app.data.catalogue import Catalogue, load_catalogue
-from app.domain.exceptions import PricingValidationError
-from app.schemas.quote import QuoteLineItem, QuoteOptionResponse, QuoteRequest, QuoteResponse
-from app.services.pricing import calculate_quotes
+from app.api.dependencies import get_catalogue
+from app.data.catalogue import Catalogue
+from app.schemas.quote import (
+    LeadTimeResponse,
+    QuoteLineItem,
+    QuoteOptionResponse,
+    QuoteRequest,
+    QuoteResponse,
+)
+from app.services.quotes import build_quote
 
 router = APIRouter(prefix="/api")
 
 
-@lru_cache(maxsize=1)
-def _catalogue() -> Catalogue:
-    return load_catalogue()
-
-
-@router.post("/quote", response_model=QuoteResponse)
-def create_quote(request: QuoteRequest) -> QuoteResponse:
-    try:
-        quotes = calculate_quotes(
-            request.material,
-            request.dimensions_mm,
-            request.quantity,
-            _catalogue(),
-        )
-    except PricingValidationError as error:
-        raise HTTPException(
-            status_code=422,
-            detail={"field": error.field, "message": error.message},
-        ) from error
-
+@router.post("/quotes", response_model=QuoteResponse)
+def create_quotes(
+    request: QuoteRequest,
+    catalogue: Annotated[Catalogue, Depends(get_catalogue)],
+) -> QuoteResponse:
+    result = build_quote(
+        material=request.material,
+        dimensions_mm=(
+            request.dimensions_mm.length,
+            request.dimensions_mm.width,
+            request.dimensions_mm.height,
+        ),
+        quantity=request.quantity,
+        catalogue=catalogue,
+    )
     return QuoteResponse(
+        currency=result.currency,
         quotes=[
             QuoteOptionResponse(
-                lead_time=quote.lead_time,
-                line_items=[
-                    QuoteLineItem(label=line.label, value=line.value, kind=line.kind)
-                    for line in quote.breakdown
+                lead_time=LeadTimeResponse(
+                    code=quote.lead_time.code,
+                    label=quote.lead_time.label,
+                    days=quote.lead_time.days,
+                ),
+                estimated_delivery=quote.estimated_delivery,
+                lines=[
+                    QuoteLineItem(
+                        code=line.code,
+                        label=line.label,
+                        amount=line.amount,
+                        kind=line.kind,
+                    )
+                    for line in quote.lines
                 ],
                 total=quote.total,
                 unit_price=quote.unit_price,
-                delivery_days=quote.delivery_days,
             )
-            for quote in quotes.values()
-        ]
+            for quote in result.quotes
+        ],
     )

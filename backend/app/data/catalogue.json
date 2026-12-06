@@ -1,10 +1,26 @@
 {
-  "materials": {
-    "aluminium-6061": "0.12",
-    "stainless-304": "0.30",
-    "brass-c360": "0.25",
-    "pom": "0.06"
-  },
+  "materials": [
+    {
+      "code": "aluminium-6061",
+      "name": "Aluminium 6061",
+      "cost_per_cm3": "0.12"
+    },
+    {
+      "code": "stainless-304",
+      "name": "Stainless Steel 304",
+      "cost_per_cm3": "0.30"
+    },
+    {
+      "code": "brass-c360",
+      "name": "Brass C360",
+      "cost_per_cm3": "0.25"
+    },
+    {
+      "code": "pom",
+      "name": "POM",
+      "cost_per_cm3": "0.06"
+    }
+  ],
   "machining": {
     "setup_fee": "50.00",
     "cost_per_part": "8.00",
@@ -29,14 +45,17 @@
   ],
   "lead_times": {
     "economy": {
+      "label": "Economy",
       "multiplier": "0.9",
       "delivery_days": 10
     },
     "standard": {
+      "label": "Standard",
       "multiplier": "1.0",
       "delivery_days": 5
     },
     "expedited": {
+      "label": "Expedited",
       "multiplier": "1.5",
       "delivery_days": 2
     }

@@ -17,6 +17,7 @@ DimensionValue = Decimal | int | float | str
 
 @dataclass(frozen=True)
 class BreakdownLine:
+    code: str
     label: str
     value: str
     kind: Literal["charge", "info"]
@@ -25,6 +26,7 @@ class BreakdownLine:
 @dataclass(frozen=True)
 class QuoteOption:
     lead_time: str
+    lead_time_label: str
     breakdown: tuple[BreakdownLine, ...]
     total: str
     unit_price: str
@@ -52,7 +54,7 @@ def _parse_dimensions(
 ) -> tuple[Decimal, Decimal, Decimal]:
     if isinstance(dimensions_mm, (str, bytes)) or len(dimensions_mm) != 3:
         raise InvalidDimensions(
-            "dimensions_mm", "Expected length, width, and height in millimetres"
+            "dimensions_mm", "Provide length, width, and height in millimetres"
         )
 
     parsed: list[Decimal] = []
@@ -61,17 +63,20 @@ def _parse_dimensions(
     ):
         if isinstance(raw_value, bool):
             raise InvalidDimensions(
-                f"dimensions_mm.{axis}", "Dimension must be a positive number"
+                f"dimensions_mm.{axis}",
+                f"{axis.capitalize()} must be greater than 0 mm",
             )
         try:
             value = Decimal(str(raw_value))
         except (InvalidOperation, ValueError):
             raise InvalidDimensions(
-                f"dimensions_mm.{axis}", "Dimension must be a positive number"
+                f"dimensions_mm.{axis}",
+                f"{axis.capitalize()} must be greater than 0 mm",
             ) from None
         if not value.is_finite() or value <= 0:
             raise InvalidDimensions(
-                f"dimensions_mm.{axis}", "Dimension must be a positive number"
+                f"dimensions_mm.{axis}",
+                f"{axis.capitalize()} must be greater than 0 mm",
             )
         if value > maximum:
             raise ExceedsMaxSize(f"dimensions_mm.{axis}", str(value), maximum)
@@ -110,12 +115,21 @@ def _quote_for_lead_time(
     unit_price = round_money(total / quantity)
 
     breakdown = (
-        BreakdownLine("Volume", f"{_decimal_string(volume_cm3)} cm³", "info"),
-        BreakdownLine("Per-part cost", _money_string(per_part_cost), "info"),
-        BreakdownLine("Parts subtotal", _money_string(parts_subtotal), "charge"),
-        BreakdownLine("Quantity discount", _money_string(discount), "charge"),
-        BreakdownLine("Setup fee", _money_string(setup_fee), "charge"),
         BreakdownLine(
+            "volume", "Volume", f"{_decimal_string(volume_cm3)} cm³", "info"
+        ),
+        BreakdownLine(
+            "per_part_cost", "Per-part cost", _money_string(per_part_cost), "info"
+        ),
+        BreakdownLine(
+            "parts_subtotal", "Parts subtotal", _money_string(parts_subtotal), "charge"
+        ),
+        BreakdownLine(
+            "quantity_discount", "Quantity discount", _money_string(discount), "charge"
+        ),
+        BreakdownLine("setup_fee", "Setup fee", _money_string(setup_fee), "charge"),
+        BreakdownLine(
+            "lead_time_adjustment",
             "Lead time adjustment",
             _money_string(lead_time_adjustment),
             "charge",
@@ -123,6 +137,7 @@ def _quote_for_lead_time(
     )
     return QuoteOption(
         lead_time=lead_time_name,
+        lead_time_label=lead_time.label,
         breakdown=breakdown,
         total=_money_string(total),
         unit_price=_money_string(unit_price),

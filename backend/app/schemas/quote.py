@@ -1,28 +1,45 @@
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class DimensionsRequest(BaseModel):
+    length: Decimal
+    width: Decimal
+    height: Decimal
 
 
 class QuoteRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     material: str
-    dimensions_mm: tuple[Decimal, Decimal, Decimal]
     quantity: int = Field(strict=True)
+    dimensions_mm: DimensionsRequest = Field(alias="dimensionsMm")
 
 
 class QuoteLineItem(BaseModel):
+    code: str
     label: str
-    value: str
+    amount: str
     kind: Literal["charge", "info"]
 
 
+class LeadTimeResponse(BaseModel):
+    code: str
+    label: str
+    days: int
+
+
 class QuoteOptionResponse(BaseModel):
-    lead_time: str = Field(serialization_alias="leadTime")
-    line_items: list[QuoteLineItem] = Field(serialization_alias="lineItems")
+    lead_time: LeadTimeResponse = Field(serialization_alias="leadTime")
+    estimated_delivery: date = Field(serialization_alias="estimatedDelivery")
+    lines: list[QuoteLineItem]
     total: str
     unit_price: str = Field(serialization_alias="unitPrice")
-    delivery_days: int = Field(serialization_alias="deliveryDays")
 
 
 class QuoteResponse(BaseModel):
+    currency: Literal["USD"]
     quotes: list[QuoteOptionResponse]
