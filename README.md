@@ -56,15 +56,18 @@ npm test -- --watch=false
 The pricing service is pure Python: a typed loader reads prices and rules from
 `backend/app/data/catalogue.json`, and pricing functions receive that catalogue
 explicitly. Money uses `Decimal` and one `ROUND_HALF_UP` helper. Volume and
-per-part cost are informational breakdown details; additive charge lines sum
-to the total without double-counting those details. Per-part cost is rounded
-before extending quantity; the lead-time adjustment is the rounded final total
-minus the discounted base so displayed charge lines reconcile exactly. The
-Angular app uses standalone components, and its dev-server proxy forwards
-`/api` requests to the backend.
+per-part cost are informational breakdown lines with `kind: "info"`; additive
+charge lines use `kind: "charge"` and sum to the total without double-counting
+those details. Per-part cost is rounded to cents before multiplying by quantity.
+For aluminium 6061 at 33 x 21 x 17 mm and quantity 100, this gives 9.41 per
+part, 941.00 parts subtotal, and 802.80 standard total. The lead-time
+adjustment is the rounded final total minus the discounted base so displayed
+charge lines reconcile exactly. The Angular app uses standalone components,
+and its dev-server proxy forwards `/api` requests to the backend.
 
-Why: separating informational details from charge lines makes the arithmetic
-auditable while keeping the pricing service independent of HTTP.
+Why: extending the rounded per-part price makes the quoted unit amount reconcile
+directly with the parts subtotal; separate `info` and `charge` kinds make clear
+which breakdown lines add to the total.
 
 ## Assumptions
 
