@@ -1,0 +1,53 @@
+@if (loading()) {
+  <p role="status">Loading quote options...</p>
+} @else if (catalogueError(); as error) {
+  <section role="alert">
+    <p>{{ error }}</p>
+    <button type="button" (click)="loadCatalogue()">Retry</button>
+  </section>
+} @else if (catalogue(); as options) {
+  <form [formGroup]="form" (ngSubmit)="validateInputs()" novalidate>
+    <label for="material">Material</label>
+    <select id="material" formControlName="material">
+      <option value="" disabled>Select a material</option>
+      @for (material of options.materials; track material.code) {
+        <option [value]="material.code">{{ material.name }}</option>
+      }
+    </select>
+    @if (fieldError(form.controls.material, 'Material'); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+
+    <label for="quantity">Quantity</label>
+    <input id="quantity" type="number" step="any" formControlName="quantity" />
+    @if (fieldError(form.controls.quantity, 'Quantity'); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+
+    <label for="length">Length (mm)</label>
+    <input id="length" type="number" step="any" formControlName="length" />
+    @if (fieldError(form.controls.length, 'Length'); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+
+    <label for="width">Width (mm)</label>
+    <input id="width" type="number" step="any" formControlName="width" />
+    @if (fieldError(form.controls.width, 'Width'); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+
+    <label for="height">Height (mm)</label>
+    <input id="height" type="number" step="any" formControlName="height" />
+    @if (fieldError(form.controls.height, 'Height'); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+
+    <button type="submit">Validate inputs</button>
+    @if (inputsAreValid()) {
+      <p role="status">
+        Inputs are valid. Quote calculation will be available in the next
+        milestone.
+      </p>
+    }
+  </form>
+}

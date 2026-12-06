@@ -1,0 +1,17 @@
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.4rem;
+}
+
+.field-error {
+  color: #a12020;
+  margin: 0;
+}
