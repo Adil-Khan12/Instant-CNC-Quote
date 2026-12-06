@@ -1,0 +1,27 @@
+.lead-time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.lead-time-card {
+  display: grid;
+  gap: 0.5rem;
+  text-align: left;
+  font: inherit;
+  padding: 0.75rem;
+  border: 1px solid #999;
+  background: white;
+  cursor: pointer;
+}
+
+.lead-time-card.selected {
+  border-color: #174f75;
+  outline: 2px solid #174f75;
+}
+
+@media (max-width: 42rem) {
+  .lead-time-grid {
+    grid-template-columns: 1fr;
+  }
+}

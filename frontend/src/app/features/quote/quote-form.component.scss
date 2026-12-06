@@ -2,6 +2,7 @@ form {
   display: grid;
   gap: 0.5rem;
   max-width: 24rem;
+  margin-bottom: 1rem;
 }
 
 input,
@@ -14,4 +15,9 @@ button {
 .field-error {
   color: #a12020;
   margin: 0;
+}
+
+.quote-error {
+  color: #a12020;
+  margin-top: 1rem;
 }

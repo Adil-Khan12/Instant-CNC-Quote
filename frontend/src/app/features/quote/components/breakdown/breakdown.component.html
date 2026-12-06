@@ -1,0 +1,12 @@
+<section class="breakdown" aria-label="Quote breakdown">
+  <h2>{{ quote().leadTime.label }} breakdown</h2>
+  <ul>
+    @for (line of quote().lines; track line.code) {
+      <li>
+        <span>{{ line.label }} <small>({{ line.kind }})</small></span>
+        <span>{{ line.amount }}</span>
+      </li>
+    }
+  </ul>
+  <p class="total">Total: USD {{ quote().total }}</p>
+</section>

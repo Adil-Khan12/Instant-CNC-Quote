@@ -6,7 +6,7 @@
     <button type="button" (click)="loadCatalogue()">Retry</button>
   </section>
 } @else if (catalogue(); as options) {
-  <form [formGroup]="form" (ngSubmit)="validateInputs()" novalidate>
+  <form [formGroup]="form" (ngSubmit)="$event.preventDefault()" novalidate>
     <label for="material">Material</label>
     <select id="material" formControlName="material">
       <option value="" disabled>Select a material</option>
@@ -14,44 +14,65 @@
         <option [value]="material.code">{{ material.name }}</option>
       }
     </select>
-    @if (fieldError(form.controls.material, 'Material'); as error) {
+    @if (fieldError('material', 'Material'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
     }
 
     <label for="quantity">Quantity</label>
     <input id="quantity" type="number" step="1" formControlName="quantity" />
-    @if (fieldError(form.controls.quantity, 'Quantity'); as error) {
+    @if (fieldError('quantity', 'Quantity'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
     }
 
     <label for="length">Length (mm)</label>
     <input id="length" type="number" step="any" formControlName="length" />
-    @if (fieldError(form.controls.length, 'Length'); as error) {
+    @if (fieldError('length', 'Length'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
     }
 
     <label for="width">Width (mm)</label>
     <input id="width" type="number" step="any" formControlName="width" />
-    @if (fieldError(form.controls.width, 'Width'); as error) {
+    @if (fieldError('width', 'Width'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
     }
 
     <label for="height">Height (mm)</label>
     <input id="height" type="number" step="any" formControlName="height" />
-    @if (fieldError(form.controls.height, 'Height'); as error) {
+    @if (fieldError('height', 'Height'); as error) {
       <p class="field-error" role="alert">{{ error }}</p>
-    }
-
-    <button type="submit">Validate inputs</button>
-    @if (inputsAreValid()) {
-      <p role="status">
-        Inputs are valid. Quote calculation will be available in the next
-        milestone.
-      </p>
     }
   </form>
   <p class="hint">
     Maximum part size: {{ options.maxSize.length }} x
     {{ options.maxSize.width }} x {{ options.maxSize.height }} mm.
   </p>
+
+  @if (quoteState(); as state) {
+    @switch (state.status) {
+      @case ('idle') {
+        <p role="status">Enter valid part details to see pricing.</p>
+      }
+      @case ('loading') {
+        <p role="status">Calculating your quote...</p>
+      }
+      @case ('error') {
+        <section class="quote-error" role="alert">
+          <p>{{ state.message }}</p>
+          @if (state.retryable) {
+            <button type="button" (click)="retryQuote()">Retry</button>
+          }
+        </section>
+      }
+      @case ('success') {
+        <app-lead-time-cards
+          [options]="state.response.quotes"
+          [selectedCode]="selectedLeadTimeCode()"
+          (selectedCodeChange)="selectLeadTime($event)"
+        />
+        @if (selectedQuote(); as selected) {
+          <app-breakdown [quote]="selected" />
+        }
+      }
+    }
+  }
 }

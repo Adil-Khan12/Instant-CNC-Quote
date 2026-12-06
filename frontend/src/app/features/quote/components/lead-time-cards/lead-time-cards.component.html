@@ -1,0 +1,19 @@
+<section class="lead-time-options" aria-label="Lead time options">
+  <h2>Choose a lead time</h2>
+  <div class="lead-time-grid">
+    @for (option of options(); track option.leadTime.code) {
+      <button
+        type="button"
+        class="lead-time-card"
+        [class.selected]="option.leadTime.code === selectedCode()"
+        [attr.aria-pressed]="option.leadTime.code === selectedCode()"
+        (click)="selectedCodeChange.emit(option.leadTime.code)"
+      >
+        <strong>{{ option.leadTime.label }}</strong>
+        <span>Total: USD {{ option.total }}</span>
+        <span>Unit price: USD {{ option.unitPrice }}</span>
+        <span>Expected delivery: {{ option.estimatedDelivery }}</span>
+      </button>
+    }
+  </div>
+</section>
