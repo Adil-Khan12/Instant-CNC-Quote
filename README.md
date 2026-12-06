@@ -3,9 +3,9 @@
 ## Overview
 
 An instant CNC quote application with a FastAPI API and an Angular frontend.
-The backend provides a catalogue-driven pricing core and a quote API; the
-frontend currently has a catalogue-backed input form with basic validation.
-Submitting live quotes remains for a later milestone.
+The backend provides a catalogue-driven pricing core and a quote API. The
+frontend loads catalogue options and displays a live estimate as valid inputs
+change.
 
 ## Prerequisites
 
@@ -182,11 +182,21 @@ without cost data and includes line `kind` in quote results. The Angular
 standalone form loads its material options through a typed API service and
 limits client validation to required, numeric, and positive inputs, plus an
 integer quantity. Catalogue max size is displayed as a hint, not enforced in
-the frontend. Live quote submission remains out of scope until M4.
+the frontend.
 
 Why: extending the rounded per-part price makes the quoted unit amount reconcile
-directly with the parts subtotal; separate `info` and `charge` kinds make clear
-which breakdown lines add to the total.
+directly with the parts subtotal, and line kinds clarify which values are
+additive. Hiding prices during edits avoids presenting a stale amount as if it
+matched the current inputs.
+
+The Angular form requests a quote after valid changes settle for 300 ms.
+`switchMap` cancels superseded requests. Prices are hidden immediately when a
+field changes and remain hidden while recalculating or while the form is
+invalid; only a successful response for the current form is displayed. The
+selected lead time defaults to Standard and persists across repricing. The UI
+renders API money strings directly and does not calculate prices. Mapped 422
+field errors appear beside their controls; network, server, and unmapped
+validation errors show a retry banner.
 
 ## Assumptions
 
@@ -198,9 +208,8 @@ which breakdown lines add to the total.
 ## Trade-offs
 
 The API and frontend are separate processes with no persistence or
-authentication, as required by the assignment. Frontend quote submission and
-price display are deferred to M4. Python dependencies use bounded version
-ranges; npm's lockfile records the installed frontend dependency tree.
+authentication, as required by the assignment. Python dependencies use bounded
+version ranges; npm's lockfile records the installed frontend dependency tree.
 
 ## With more time
 
