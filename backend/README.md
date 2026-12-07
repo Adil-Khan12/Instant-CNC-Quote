@@ -19,8 +19,8 @@ python --version
 Run from the repository root:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+python -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 ```
 
 Activation is optional; the commands below use the virtual environment's
@@ -32,7 +32,7 @@ Python directly. The editable pricing catalogue is
 Run from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn --app-dir backend app.main:app --reload
+.\backend\.venv\Scripts\python.exe -m uvicorn --app-dir backend app.main:app --reload
 ```
 
 Keep the terminal open. The API listens at `http://localhost:8000`.
@@ -49,9 +49,9 @@ flow. See [frontend/README.md](../frontend/README.md).
 Run from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q backend
-.\.venv\Scripts\python.exe -m ruff check backend
-.\.venv\Scripts\python.exe -m compileall -q backend\app
+.\backend\.venv\Scripts\python.exe -m pytest -q backend
+.\backend\.venv\Scripts\python.exe -m ruff check backend
+.\backend\.venv\Scripts\python.exe -m compileall -q backend\app
 ```
 
 FastAPI is an interpreted Python app; `compileall` checks syntax rather than

@@ -1,78 +1,127 @@
 @if (loading()) {
-  <p role="status">Loading quote options...</p>
+  <section class="notice-panel" role="status">
+    <span class="loading-indicator" aria-hidden="true"></span>
+    <div>
+      <h2>Loading quote options...</h2>
+      <p>Loading available materials and part specifications...</p>
+    </div>
+  </section>
 } @else if (catalogueError(); as error) {
-  <section role="alert">
-    <p>{{ error }}</p>
-    <button type="button" (click)="loadCatalogue()">Retry</button>
+  <section class="notice-panel error-panel" role="alert">
+    <div>
+      <h2>Quote options unavailable</h2>
+      <p>{{ error }}</p>
+    </div>
+    <button class="action-button" type="button" (click)="loadCatalogue()">Try again</button>
   </section>
 } @else if (catalogue(); as options) {
-  <form [formGroup]="form" (ngSubmit)="$event.preventDefault()" novalidate>
-    <label for="material">Material</label>
-    <select id="material" formControlName="material">
-      <option value="" disabled>Select a material</option>
-      @for (material of options.materials; track material.code) {
-        <option [value]="material.code">{{ material.name }}</option>
-      }
-    </select>
-    @if (fieldError('material', 'Material'); as error) {
-      <p class="field-error" role="alert">{{ error }}</p>
-    }
+  <div class="quote-workspace">
+    <section class="form-panel" aria-labelledby="part-details-title">
+      <div class="panel-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="part-details-title">Part details</h2>
+          <p>Tell us what you need manufactured.</p>
+        </div>
+      </div>
 
-    <label for="quantity">Quantity</label>
-    <input id="quantity" type="number" step="1" formControlName="quantity" />
-    @if (fieldError('quantity', 'Quantity'); as error) {
-      <p class="field-error" role="alert">{{ error }}</p>
-    }
-
-    <label for="length">Length (mm)</label>
-    <input id="length" type="number" step="any" formControlName="length" />
-    @if (fieldError('length', 'Length'); as error) {
-      <p class="field-error" role="alert">{{ error }}</p>
-    }
-
-    <label for="width">Width (mm)</label>
-    <input id="width" type="number" step="any" formControlName="width" />
-    @if (fieldError('width', 'Width'); as error) {
-      <p class="field-error" role="alert">{{ error }}</p>
-    }
-
-    <label for="height">Height (mm)</label>
-    <input id="height" type="number" step="any" formControlName="height" />
-    @if (fieldError('height', 'Height'); as error) {
-      <p class="field-error" role="alert">{{ error }}</p>
-    }
-  </form>
-  <p class="hint">
-    Maximum part size: {{ options.maxSize.length }} x
-    {{ options.maxSize.width }} x {{ options.maxSize.height }} mm.
-  </p>
-
-  @if (quoteState(); as state) {
-    @switch (state.status) {
-      @case ('idle') {
-        <p role="status">Enter valid part details to see pricing.</p>
-      }
-      @case ('loading') {
-        <p role="status">Calculating your quote...</p>
-      }
-      @case ('error') {
-        <section class="quote-error" role="alert">
-          <p>{{ state.message }}</p>
-          @if (state.retryable) {
-            <button type="button" (click)="retryQuote()">Retry</button>
+      <form [formGroup]="form" (ngSubmit)="$event.preventDefault()" novalidate>
+        <div class="field">
+          <label for="material">Material</label>
+          <select id="material" formControlName="material">
+            <option value="" disabled>Select a material</option>
+            @for (material of options.materials; track material.code) {
+              <option [value]="material.code">{{ material.name }}</option>
+            }
+          </select>
+          @if (fieldError('material', 'Material'); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
           }
-        </section>
-      }
-      @case ('success') {
-        <app-lead-time-cards
-          [options]="state.response.quotes"
-          [selectedCode]="selectedLeadTimeCode()"
-          (selectedCodeChange)="selectLeadTime($event)"
-        />
-        @if (selectedQuote(); as selected) {
-          <app-breakdown [quote]="selected" />
+        </div>
+
+        <div class="field">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" type="number" min="1" step="1" placeholder="e.g. 25" formControlName="quantity" />
+          @if (fieldError('quantity', 'Quantity'); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
+          }
+        </div>
+
+        <fieldset class="dimensions">
+          <legend>Part dimensions <span>in millimetres</span></legend>
+          <div class="dimension-grid">
+            <div class="field">
+              <label for="length">Length</label>
+              <input id="length" type="number" min="0" step="any" placeholder="mm" formControlName="length" />
+              @if (fieldError('length', 'Length'); as error) {
+                <p class="field-error" role="alert">{{ error }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="width">Width</label>
+              <input id="width" type="number" min="0" step="any" placeholder="mm" formControlName="width" />
+              @if (fieldError('width', 'Width'); as error) {
+                <p class="field-error" role="alert">{{ error }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="height">Height</label>
+              <input id="height" type="number" min="0" step="any" placeholder="mm" formControlName="height" />
+              @if (fieldError('height', 'Height'); as error) {
+                <p class="field-error" role="alert">{{ error }}</p>
+              }
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <p class="hint">
+        Maximum part size: {{ options.maxSize.length }} x
+        {{ options.maxSize.width }} x {{ options.maxSize.height }} mm.
+      </p>
+    </section>
+
+    <section class="result-panel" aria-label="Quote estimate">
+      @if (quoteState(); as state) {
+        @switch (state.status) {
+          @case ('idle') {
+            <div class="empty-state" role="status">
+              <span class="empty-icon" aria-hidden="true">↗</span>
+              <p class="result-kicker">Your estimate</p>
+              <h2>Let’s make something.</h2>
+              <p>Enter your part details to compare accurate pricing and delivery options.</p>
+            </div>
+          }
+          @case ('loading') {
+            <div class="empty-state" role="status">
+              <span class="loading-indicator" aria-hidden="true"></span>
+              <p class="result-kicker">Working on it</p>
+              <h2>Calculating your quote...</h2>
+              <p>We’re checking material, quantity and delivery pricing.</p>
+            </div>
+          }
+          @case ('error') {
+            <section class="quote-error" role="alert">
+              <p class="result-kicker">Something went wrong</p>
+              <h2>We couldn’t calculate that quote.</h2>
+              <p>{{ state.message }}</p>
+              @if (state.retryable) {
+                <button class="action-button" type="button" (click)="retryQuote()">Retry quote</button>
+              }
+            </section>
+          }
+          @case ('success') {
+            <app-lead-time-cards
+              [options]="state.response.quotes"
+              [selectedCode]="selectedLeadTimeCode()"
+              (selectedCodeChange)="selectLeadTime($event)"
+            />
+            @if (selectedQuote(); as selected) {
+              <app-breakdown [quote]="selected" />
+            }
+          }
         }
       }
-    }
-  }
+    </section>
+  </div>
 }

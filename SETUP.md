@@ -40,8 +40,8 @@ npm install --global npm@11.6.2
 Create a Python virtual environment and install the backend packages:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+python -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 ```
 
 Install the frontend dependencies from the lockfile:
@@ -54,7 +54,7 @@ The equivalent Makefile shortcut is `make install`. If using Make, activate the
 Python virtual environment first:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+.\backend\.venv\Scripts\Activate.ps1
 make install
 ```
 
@@ -63,7 +63,7 @@ make install
 Open a terminal at the repository root and run:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn --app-dir backend app.main:app --reload
+.\backend\.venv\Scripts\python.exe -m uvicorn --app-dir backend app.main:app --reload
 ```
 
 Keep this terminal open. The API listens at `http://localhost:8000`. Check it
@@ -79,7 +79,7 @@ Expected response:
 {"status":"ok"}
 ```
 
-Makefile alternative: activate `.venv`, then run `make api`.
+Makefile alternative: activate `backend\.venv`, then run `make api`.
 
 ## 4. Start the frontend
 
@@ -129,14 +129,14 @@ sure the backend terminal is still running and `/health` responds.
 Run all tests and builds from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q backend
+.\backend\.venv\Scripts\python.exe -m pytest -q backend
 npm --prefix frontend test -- --watch=false
-.\.venv\Scripts\python.exe -m ruff check backend
-.\.venv\Scripts\python.exe -m compileall -q backend\app
+.\backend\.venv\Scripts\python.exe -m ruff check backend
+.\backend\.venv\Scripts\python.exe -m compileall -q backend\app
 npm --prefix frontend run build
 ```
 
-Or, after activating `.venv`, use the Makefile shortcuts:
+Or, after activating `backend\.venv`, use the Makefile shortcuts:
 
 ```powershell
 make test
@@ -154,8 +154,8 @@ For focused Makefile targets, use `make test-api`, `make test-web`,
 - **`node` or `npm` is not recognized:** install Node.js with **Add to PATH**
   enabled, then reopen PowerShell or VS Code.
 - **`Activate.ps1` does not exist:** create the virtual environment with
-  `python -m venv .venv`. Activation is optional; the commands above call
-  `.venv\Scripts\python.exe` directly.
+  `python -m venv backend\.venv`. Activation is optional; the commands above
+  call `backend\.venv\Scripts\python.exe` directly.
 - **`/api/catalogue` returns a proxy error:** start the backend in its own
   terminal and verify `http://localhost:8000/health`.
 - **Port 8000 or 4200 is already in use:** stop the other process using that

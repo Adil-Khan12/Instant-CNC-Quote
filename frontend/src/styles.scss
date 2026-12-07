@@ -1,1 +1,68 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  font-family:
+    Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #172b3b;
+  background: #f3f6f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --ink: #172b3b;
+  --muted: #647584;
+  --line: #dce5e9;
+  --surface: #ffffff;
+  --canvas: #f3f6f7;
+  --brand: #146c72;
+  --brand-strong: #0e555b;
+  --brand-soft: #e7f3f2;
+  --accent: #d8a34a;
+  --danger: #a43838;
+  --shadow: 0 18px 48px rgb(23 43 59 / 8%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgb(20 108 114 / 8%), transparent 34rem),
+    var(--canvas);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgb(20 108 114 / 28%);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #fff;
+  background: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

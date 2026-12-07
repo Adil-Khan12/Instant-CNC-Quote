@@ -34,8 +34,8 @@ environment before using the Makefile shortcuts so its `python` command is
 selected.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv backend\.venv
+.\backend\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
 npm --prefix frontend ci
 ```
